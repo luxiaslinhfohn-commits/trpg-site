@@ -191,16 +191,23 @@ date: "2026-09-12"       # 可选
 
 ## 部署到 GitHub Pages
 
-1. 在 GitHub 新建仓库，把本项目推送到 `main` 分支。
-2. 打开仓库 **Settings → Pages**，把 **Source** 设为 **GitHub Actions**。
-3. 推送后 `.github/workflows/deploy.yml` 会自动构建并部署。
+1. 在 GitHub 新建**空**仓库（不要勾选自动生成 README / .gitignore / license），把本项目推送到 `main` 分支：
+
+   ```bash
+   git remote add origin git@github.com:<user>/trpg-site.git
+   git push -u origin main
+   ```
+
+2. 推送后 `.github/workflows/deploy.yml` 会自动构建并部署。工作流里的 `actions/configure-pages` 会代为开启 Pages，正常情况下不需要手动改 **Settings → Pages**；若部署日志提示 Pages 未启用，再去 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**。
+
+`public/.nojekyll` 用于跳过 Jekyll 处理，否则构建产物里的 `/_astro/` 目录会被忽略导致样式丢失。
 
 工作流会自动处理项目页的 base path：
 
 - 仓库名是 `trpg-site` → 部署到 `https://<user>.github.io/trpg-site/`
 - 仓库名是 `<user>.github.io` → 部署到根路径
 
-如果使用自定义域名，在 `astro.config.mjs` 里设置 `SITE_URL`，并在仓库 Pages 设置里绑定域名。
+如果使用自定义域名，在 `astro.config.mjs` 里设置 `SITE_URL`（或仓库 Settings → Pages 里绑定域名后由工作流推导），并在仓库 Pages 设置里添加域名。
 
 本地模拟 GitHub Pages 的项目页路径：
 
