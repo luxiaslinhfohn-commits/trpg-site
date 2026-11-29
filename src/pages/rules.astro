@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="房规与资源" description="跑团使用的角色创建、骰子判定、房规与安全工具，含各战役的特别说明。">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">House Rules</p>
+      <h1>房规与资源</h1>
+      <p class="lead">
+        本桌使用的规则、判定方式与安全工具。规则是为了让故事更好玩，不是为了惩罚玩家。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <article class="prose">
+        <h2>角色创建</h2>
+        <p>
+          使用《克苏鲁的呼唤》第七版规则创建调查员。属性、职业与技能按标准流程分配；
+          背景故事至少写三段：<strong>你从哪里来</strong>、<strong>你为什么调查</strong>、<strong>你害怕什么</strong>。
+        </p>
+        <ul>
+          <li>属性：STR、CON、SIZ、DEX、APP、INT、POW、EDU，按 3d6×5 或购点法生成。</li>
+          <li>技能：职业点数与兴趣点数分开计算，单项技能不超过 70（除非有合理背景）。</li>
+          <li>背景：每人至少一个联系人和一个秘密，交给守秘人。</li>
+          <li>装备：常规物品自由携带；武器与危险物品需要说明来源。</li>
+        </ul>
+
+        <h2>骰子与判定</h2>
+        <p>
+          常规判定使用 d100。结果小于等于技能值为成功；小于等于技能值的一半为困难成功；
+          小于等于五分之一为极难成功。96–100 为大失败（若技能值高于 50）。
+        </p>
+        <blockquote>
+          <p>“你们可以尝试任何事。但骰子只负责回答‘是否成功’，不负责回答‘是否值得’。”</p>
+        </blockquote>
+        <ul>
+          <li><strong>孤注一掷</strong>：失败后可以再试一次，但必须承担更严重的后果。</li>
+          <li><strong>对抗判定</strong>：双方各掷 d100，成功等级高者胜；平局时主动方略占优势。</li>
+          <li><strong>理智</strong>：目睹神话存在或超自然事件时进行 SAN 检定，扣除值由守秘人裁定。</li>
+        </ul>
+
+        <h2>本桌房规</h2>
+        <ol>
+          <li><strong>叙事优先</strong>：合理的描述可以获得一个奖励骰，但同一场景最多一次。</li>
+          <li><strong>失败向前</strong>：关键线索不会因为一次失败检定而完全丢失，失败会带来代价或 complication。</li>
+          <li><strong>休息与恢复</strong>：每场之间至少安排一次安全屋休整，恢复少量 HP 或 SAN，具体由剧情决定。</li>
+          <li><strong>角色死亡</strong>：死亡是可能的，但会提前给出明确预警；不搞突然袭击。</li>
+          <li><strong>不改骰</strong>：守秘人的骰子在桌面上公开，除非涉及隐藏信息。</li>
+        </ol>
+
+        <h2>安全工具</h2>
+        <p>
+          本桌使用 <strong>X-Card</strong> 与 <strong>Lines &amp; Veils</strong>。任何时候，如果你对某个内容感到不适，
+          可以举 X-Card 或直接说“跳过”，不需要解释，剧情会立刻转向。
+        </p>
+        <ul>
+          <li><strong>Lines</strong>：完全不出现的内容，开场前确认。</li>
+          <li><strong>Veils</strong>：可以发生但不直接描写的内容，用暗示带过。</li>
+          <li><strong>暂停</strong>：任何时候都可以叫暂停，休息、讨论或调整方向。</li>
+        </ul>
+
+        <h2>资源</h2>
+        <ul>
+          <li><a href="https://www.chaosium.com/call-of-cthulhu-rules/">Call of Cthulhu 官方规则</a></li>
+          <li><a href="https://www.drivethrurpg.com/">DriveThruRPG：模组与补充材料</a></li>
+          <li><a href="https://www.random.org/dice/">在线骰子</a></li>
+          <li><a href="https://www.chaosium.com/cthulhu-dark/">Cthulhu Dark：轻规则替代方案</a></li>
+        </ul>
+
+        <hr />
+
+        <p>
+          以上房规会随着战役推进调整。最终解释权归守秘人，但任何规则都可以在桌面上讨论。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

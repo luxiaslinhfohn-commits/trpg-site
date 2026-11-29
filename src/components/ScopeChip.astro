@@ -1,0 +1,30 @@
+---
+import type { ScopeMap } from '../lib/modules';
+
+interface Props {
+  /** 关联的战役 / 模组 id 列表。空的共通内容不显示。 */
+  ids: string[];
+  map: ScopeMap;
+  /** 显示形态：战役 / 模组，决定小图标与配色。 */
+  variant?: 'campaign' | 'module';
+}
+
+const { ids, map, variant = 'module' } = Astro.props;
+const items = ids.map((id) => map[id]).filter(Boolean);
+const mark = variant === 'campaign' ? '❖' : '◈';
+---
+
+{
+  items.length > 0 && (
+    <span class={`scope-chips scope-${variant}`}>
+      {items.map((m) => (
+        <span class="scope-chip" title={`${variant === 'campaign' ? '所属战役' : '所属模组'}：${m.title}`}>
+          <span class="scope-chip-mark" aria-hidden="true">
+            {mark}
+          </span>
+          {m.title}
+        </span>
+      ))}
+    </span>
+  )
+}

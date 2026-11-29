@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LoreCard from '../../components/LoreCard.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import CampaignFilter from '../../components/CampaignFilter.astro';
+import { getCollection } from 'astro:content';
+import { getModuleMap, getCampaignMap } from '../../lib/modules';
+
+const lore = await getCollection('lore');
+const moduleMap = await getModuleMap();
+const campaignMap = await getCampaignMap();
+const categories = ['地点', '组织', '神话', '道具', '事件'] as const;
+
+const descriptions: Record<(typeof categories)[number], string> = {
+  地点: '城市、建筑与那些地图上找不到的地方。',
+  组织: '机构、教团与在暗处运转的力量。',
+  神话: '不该被知晓的存在、符号与传说。',
+  道具: '遗物、书籍与带着代价的物品。',
+  事件: '已经发生、正在发生，或即将发生的事。',
+};
+---
+
+<BaseLayout title="世界观" description="全部战役的地点、组织、神话与道具设定，可按战役筛选。">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">The World</p>
+      <h1>世界观</h1>
+      <p class="lead">
+        这里是调查员们以为自己知道的世界。分类只是为了方便阅读，并不代表这些东西愿意被分类。
+        不同战役的世界互不相干，但共用这一份档案。
+      </p>
+    </div>
+  </header>
+
+  <div class="container">
+    <CampaignFilter />
+  </div>
+
+  {
+    categories.map((category) => {
+      const items = lore.filter((entry) => entry.data.category === category);
+      if (items.length === 0) return null;
+      return (
+        <section class="section">
+          <div class="container">
+            <SectionHeader eyebrow={category} title={category} description={descriptions[category]} />
+            <div class="grid grid-3">
+              {items.map((entry) => (
+                <LoreCard entry={entry} moduleMap={moduleMap} campaignMap={campaignMap} />
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  {
+    lore.length === 0 && (
+      <section class="section">
+        <div class="container">
+          <p class="empty">还没有世界观条目。</p>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

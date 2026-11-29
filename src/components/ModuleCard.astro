@@ -1,0 +1,54 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { href } from '../lib/url';
+import type { ScopeMap } from '../lib/modules';
+
+interface Props {
+  entry: CollectionEntry<'modules'>;
+  counts: { sessions: number; characters: number; lore: number };
+  /** 传入后会在卡片底部显示所属战役（跨战役列表里有用）。 */
+  campaignMap?: ScopeMap;
+}
+
+const { entry, counts, campaignMap } = Astro.props;
+const { title, tagline, summary, status, era, order, tags, campaign } = entry.data;
+const currentCampaign = campaignMap && campaign ? campaignMap[campaign] : undefined;
+const statusTone =
+  status === '已完结' ? 'tag-accent' : status === '进行中' ? 'tag-gold' : '';
+---
+
+<a
+  class="card module-card"
+  href={href(`/modules/${entry.id}/`)}
+  data-filterable
+  data-campaign={campaign ?? ''}
+>
+  <div class="module-card-top">
+    <span class="module-no">模组 {String(order).padStart(2, '0')}</span>
+    <span class={`tag ${statusTone}`}>{status}</span>
+  </div>
+  <h3 class="card-title">{title}</h3>
+  <p class="module-tagline">{tagline}</p>
+  <p class="card-summary">{summary}</p>
+  <div class="card-footer">
+    {
+      currentCampaign && (
+        <span class="scope-chips scope-campaign">
+          <span class="scope-chip" title={`所属战役：${currentCampaign.title}`}>
+            <span class="scope-chip-mark" aria-hidden="true">
+              ❖
+            </span>
+            {currentCampaign.title}
+          </span>
+        </span>
+      )
+    }
+    {(tags ?? []).slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
+  </div>
+  <div class="module-counts">
+    <span>{counts.sessions} 场战报</span>
+    <span>{counts.characters} 位人物</span>
+    <span>{counts.lore} 条设定</span>
+    <span>{era}</span>
+  </div>
+</a>

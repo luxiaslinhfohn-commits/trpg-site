@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CampaignCard from '../../components/CampaignCard.astro';
+import { getCollection } from 'astro:content';
+import { getCampaignsOrdered, filterByCampaign } from '../../lib/modules';
+
+const campaigns = await getCampaignsOrdered();
+const sessions = await getCollection('sessions', ({ data }) => !data.draft);
+const characters = await getCollection('characters');
+const lore = await getCollection('lore');
+const allModules = await getCollection('modules', ({ data }) => !data.draft);
+---
+
+<BaseLayout
+  title="战役"
+  description="余烬档案收录的多个跑团战役：每个战役下有独立的模组、战报、角色与世界观。"
+>
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">Campaigns</p>
+      <h1>战役</h1>
+      <p class="lead">
+        这里存放跑过的每一场战役。不同战役可以是不同的年代、不同的规则、完全不同的一群人。
+        点开一个，就能沿着战役 → 模组 → 战报读到底。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      {
+        campaigns.length > 0 ? (
+          <div class="grid grid-2">
+            {campaigns.map((entry) => (
+              <CampaignCard
+                entry={entry}
+                counts={{
+                  modules: allModules.filter((m) => m.data.campaign === entry.id).length,
+                  sessions: sessions.filter((s) => s.data.campaign === entry.id).length,
+                  characters: filterByCampaign(characters, entry.id).length,
+                  lore: filterByCampaign(lore, entry.id).length,
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">还没有战役。在 <code>src/content/campaigns/</code> 添加第一场。</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

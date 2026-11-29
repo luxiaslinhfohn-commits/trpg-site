@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="余烬档案">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.4" r="0.8">
+      <stop offset="0" stop-color="#13201d"/>
+      <stop offset="0.6" stop-color="#0b0f0e"/>
+      <stop offset="1" stop-color="#070909"/>
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.05"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" filter="url(#grain)"/>
+
+  <g transform="translate(930 315)" fill="none" stroke="#7fa99b" filter="url(#glow)" opacity="0.5">
+    <circle r="220" stroke-width="0.8"/>
+    <circle r="170" stroke-width="0.5" stroke-dasharray="2 8"/>
+    <circle r="120" stroke-width="0.8"/>
+    <path d="M0 -210 L24 -30 L210 0 L24 30 L0 210 L-24 30 L-210 0 L-24 -30 Z" stroke-width="0.8"/>
+    <circle r="3" fill="#a9c9bc"/>
+  </g>
+
+  <g font-family="'Noto Serif SC', Georgia, serif">
+    <text x="90" y="250" font-size="86" fill="#d9d5c8" letter-spacing="10">余烬档案</text>
+    <text x="96" y="305" font-size="16" fill="#b08d57" letter-spacing="8">ASHFALL ARCHIVE</text>
+    <text x="96" y="352" font-size="13" fill="#8b918a" letter-spacing="4">TRPG CAMPAIGN · ARKHAM · 1925</text>
+  </g>
+
+  <g stroke="#b08d57" stroke-opacity="0.5">
+    <path d="M96 390 L420 390"/>
+    <path d="M96 398 L260 398" stroke-opacity="0.25"/>
+  </g>
+
+  <text x="96" y="460" font-family="Georgia, serif" font-size="14" fill="#8b918a" letter-spacing="2">
+    Session logs · characters · lore · maps
+  </text>
+
+  <rect x="18" y="18" width="1164" height="594" fill="none" stroke="#b08d57" stroke-opacity="0.25"/>
+</svg>

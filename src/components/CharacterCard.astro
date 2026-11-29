@@ -1,0 +1,52 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { initials } from '../lib/format';
+import { href } from '../lib/url';
+import type { ScopeMap } from '../lib/modules';
+import Tag from './Tag.astro';
+import ScopeChip from './ScopeChip.astro';
+
+interface Props {
+  entry: CollectionEntry<'characters'>;
+  campaignMap?: ScopeMap;
+  moduleMap?: ScopeMap;
+}
+
+const { entry, campaignMap, moduleMap } = Astro.props;
+const { name, role, occupation, summary, tags, portrait, campaigns, modules } = entry.data;
+---
+
+<a
+  class="card character-card"
+  href={href(`/characters/${entry.id}/`)}
+  data-filterable
+  data-campaign={(campaigns ?? []).join(' ')}
+  data-module={(modules ?? []).join(' ')}
+>
+  <div class="character-portrait" aria-hidden="true">
+    {portrait ? <img src={href(portrait)} alt="" loading="lazy" /> : <span>{initials(name)}</span>}
+  </div>
+  <div class="character-head">
+    <div>
+      <h3 class="character-name">{name}</h3>
+      <p class="character-job">{occupation}</p>
+    </div>
+    <span class={`badge ${role === 'PC' ? 'badge-pc' : 'badge-npc'}`}>{role}</span>
+  </div>
+  <p class="card-summary">{summary}</p>
+  {
+    campaignMap && (
+      <div class="card-footer">
+        <ScopeChip ids={campaigns ?? []} map={campaignMap} variant="campaign" />
+        {moduleMap && <ScopeChip ids={modules ?? []} map={moduleMap} variant="module" />}
+      </div>
+    )
+  }
+  {
+    tags.length > 0 && (
+      <div class="card-footer">
+        {tags.slice(0, 2).map((tag) => <Tag label={tag} />)}
+      </div>
+    )
+  }
+</a>

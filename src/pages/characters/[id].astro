@@ -1,0 +1,171 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Tag from '../../components/Tag.astro';
+import { initials } from '../../lib/format';
+import { getCampaignMap, getModuleMap } from '../../lib/modules';
+import { href } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const characters = await getCollection('characters');
+  return characters.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'characters'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const {
+  name,
+  role,
+  player,
+  occupation,
+  status,
+  age,
+  summary,
+  tags,
+  relations,
+  portrait,
+  campaigns: campaignIds,
+  modules: moduleIds,
+} = entry.data;
+
+const all = await getCollection('characters');
+const byName = new Map(all.map((item) => [item.data.name, item]));
+const campaignMap = await getCampaignMap();
+const moduleMap = await getModuleMap();
+const scopeCampaigns = (campaignIds ?? []).map((id) => campaignMap[id]).filter(Boolean);
+const scopeModules = (moduleIds ?? []).map((id) => moduleMap[id]).filter(Boolean);
+const sharedAll = scopeCampaigns.length === 0 && scopeModules.length === 0;
+---
+
+<BaseLayout title={name} description={summary}>
+  <article>
+    <header class="detail-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="面包屑">
+          <a href={href('/')}>首页</a>
+          <span aria-hidden="true">/</span>
+          <a href={href('/characters/')}>角色</a>
+          <span aria-hidden="true">/</span>
+          <span>{name}</span>
+        </nav>
+        <p class="eyebrow">{role === 'PC' ? 'Player Character' : 'Non-Player Character'}</p>
+        <h1>{name}</h1>
+        <p class="detail-summary">{summary}</p>
+        <div class="detail-meta">
+          <span><strong>身份</strong> {occupation}</span>
+          <span><strong>状态</strong> {status}</span>
+          {age && <span><strong>年龄</strong> {age}</span>}
+          {player && <span><strong>玩家</strong> {player}</span>}
+        </div>
+      </div>
+    </header>
+
+    <div class="container detail-body">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside class="detail-aside">
+        <div class="aside-box">
+          <div
+            class="character-portrait"
+            style="margin: 0 0 0.9rem; height: 210px;"
+            aria-hidden="true"
+          >
+            {portrait ? <img src={href(portrait)} alt="" loading="lazy" /> : <span>{initials(name)}</span>}
+          </div>
+          <h2>档案</h2>
+          <ul>
+            <li><span>身份</span><span>{role === 'PC' ? '调查员' : '相关人物'}</span></li>
+            <li><span>职业</span><span>{occupation}</span></li>
+            <li><span>状态</span><span>{status}</span></li>
+            {age && <li><span>年龄</span><span>{age}</span></li>}
+            {player && <li><span>玩家</span><span>{player}</span></li>}
+          </ul>
+        </div>
+
+        <div class="aside-box">
+          <h2>出场</h2>
+          <ul>
+            {
+              sharedAll && (
+                <li>
+                  <span>范围</span>
+                  <span>共通 · 全部战役</span>
+                </li>
+              )
+            }
+            {
+              scopeCampaigns.map((c) => (
+                <li>
+                  <span>战役</span>
+                  <span>
+                    <a class="text-link" href={c.href}>
+                      {c.title}
+                    </a>
+                  </span>
+                </li>
+              ))
+            }
+            {
+              scopeModules.map((m) => (
+                <li>
+                  <span>模组</span>
+                  <span>
+                    <a class="text-link" href={m.href}>
+                      {m.title}
+                    </a>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        {
+          tags.length > 0 && (
+            <div class="aside-box">
+              <h2>标签</h2>
+              <div class="card-footer">
+                {tags.map((tag) => <Tag label={tag} tone="gold" />)}
+              </div>
+            </div>
+          )
+        }
+
+        {
+          relations.length > 0 && (
+            <div class="aside-box">
+              <h2>人物关系</h2>
+              <ul>
+                {relations.map((relation) => {
+                  const target = byName.get(relation.name);
+                  return (
+                    <li>
+                      <span>
+                        {target ? (
+                          <a href={href(`/characters/${target.id}/`)}>{relation.name}</a>
+                        ) : (
+                          relation.name
+                        )}
+                      </span>
+                      <span>{relation.relation}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </article>
+</BaseLayout>

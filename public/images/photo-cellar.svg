@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="地下墓穴的照片">
+  <defs>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0d0c"/>
+      <stop offset="0.55" stop-color="#101715"/>
+      <stop offset="1" stop-color="#060808"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.5" cy="0.45" r="0.35">
+      <stop offset="0" stop-color="#c9d8c9" stop-opacity="0.75"/>
+      <stop offset="0.45" stop-color="#7fa99b" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#7fa99b" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.12"/></feComponentTransfer>
+    </filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#dark)"/>
+
+  <g fill="#0c1210" stroke="#1e2b26" stroke-width="1">
+    <path d="M0 0 L800 0 L610 210 L190 210 Z"/>
+    <path d="M0 600 L800 600 L610 390 L190 390 Z"/>
+    <path d="M0 0 L190 210 L190 390 L0 600 Z"/>
+    <path d="M800 0 L610 210 L610 390 L800 600 Z"/>
+  </g>
+
+  <g stroke="#2a3a33" stroke-opacity="0.6" fill="none" stroke-width="1">
+    <path d="M80 70 L230 230 M120 40 L260 220 M720 70 L570 230 M680 40 L540 220"/>
+    <path d="M80 530 L230 370 M120 560 L260 380 M720 530 L570 370 M680 560 L540 380"/>
+    <path d="M190 210 L610 210 M190 390 L610 390"/>
+  </g>
+
+  <rect x="330" y="250" width="140" height="170" fill="#060908" stroke="#3a4a42" stroke-width="1.5"/>
+  <rect x="348" y="268" width="104" height="152" fill="#0a100e" stroke="#2a3a33" stroke-width="0.8"/>
+  <circle cx="436" cy="348" r="3" fill="#b08d57" fill-opacity="0.7"/>
+
+  <ellipse cx="400" cy="330" rx="260" ry="190" fill="url(#light)" filter="url(#blur)"/>
+
+  <g stroke="#7fa99b" stroke-opacity="0.18" fill="none">
+    <path d="M0 520 C 160 500, 260 540, 400 520 S 640 500, 800 524"/>
+    <path d="M0 544 C 180 524, 280 564, 420 544 S 660 524, 800 548"/>
+    <path d="M0 568 C 200 548, 300 588, 440 568 S 680 548, 800 572"/>
+  </g>
+
+  <rect width="800" height="600" filter="url(#grain)"/>
+
+  <g fill="#d8d4c7" fill-opacity="0.28" font-family="Georgia, 'Times New Roman', serif">
+    <text x="40" y="560" font-size="10" letter-spacing="3">PLATE 17 · LOWER CRYPT</text>
+    <text x="760" y="560" font-size="9" letter-spacing="2" text-anchor="end">EXPOSURE 13s</text>
+  </g>
+
+  <rect x="14" y="14" width="772" height="572" fill="none" stroke="#d8d4c7" stroke-opacity="0.12"/>
+</svg>

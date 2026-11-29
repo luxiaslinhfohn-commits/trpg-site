@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CampaignFilter from '../../components/CampaignFilter.astro';
+import { getCollection } from 'astro:content';
+import { href } from '../../lib/url';
+
+const items = (await getCollection('gallery')).sort((a, b) => {
+  const dateA = a.data.date ?? '';
+  const dateB = b.data.date ?? '';
+  return dateB.localeCompare(dateA) || a.data.title.localeCompare(b.data.title, 'zh-CN');
+});
+
+const categories = [...new Set(items.map((item) => item.data.category))];
+---
+
+<BaseLayout title="画廊" description="各场战役的地图、手稿、符号与照片，可按战役与类别筛选。">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">Gallery</p>
+      <h1>地图与手稿</h1>
+      <p class="lead">
+        调查员们收集到的纸片、照片与地图。有些东西在放大之后会变得不太一样。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <CampaignFilter />
+      <div class="filters" role="group" aria-label="按类别筛选" data-filter-group="category">
+        <button type="button" class="filter-btn" data-value="all" aria-pressed="true">全部类别</button>
+        {
+          categories.map((category) => (
+            <button type="button" class="filter-btn" data-value={category} aria-pressed="false">
+              {category}
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        items.length > 0 ? (
+          <div class="gallery-grid">
+            {items.map((item) => (
+              <button
+                type="button"
+                class="gallery-item"
+                data-filterable
+                data-campaign={(item.data.campaigns ?? []).join(' ')}
+                data-category={item.data.category}
+                data-full={href(item.data.image)}
+                data-title={item.data.title}
+                data-caption={item.data.caption}
+                aria-label={`放大查看：${item.data.title}`}
+              >
+                <span class="gallery-thumb">
+                  <img src={href(item.data.image)} alt={item.data.title} loading="lazy" />
+                </span>
+                <span class="gallery-info">
+                  <span class="tag tag-gold">{item.data.category}</span>
+                  <span class="gallery-title">{item.data.title}</span>
+                  <span class="gallery-caption">{item.data.caption}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p class="empty">画廊还是空的。把图片放进 <code>public/images/</code>，再在 <code>src/content/gallery/</code> 里添加条目。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <dialog id="lightbox" class="lightbox" aria-label="图片预览">
+    <img id="lightbox-image" src="" alt="" />
+    <div class="lightbox-bar">
+      <div>
+        <p id="lightbox-title"></p>
+        <p id="lightbox-caption"></p>
+      </div>
+      <button type="button" class="lightbox-close" id="lightbox-close">关闭</button>
+    </div>
+  </dialog>
+</BaseLayout>
+
+<script>
+  import { initCollectionFilter } from '../../scripts/collection-filter';
+  initCollectionFilter(document);
+
+  const dialog = document.querySelector<HTMLDialogElement>('#lightbox');
+  const image = document.querySelector<HTMLImageElement>('#lightbox-image');
+  const title = document.querySelector<HTMLElement>('#lightbox-title');
+  const caption = document.querySelector<HTMLElement>('#lightbox-caption');
+  const closeButton = document.querySelector<HTMLButtonElement>('#lightbox-close');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-full]').forEach((item) => {
+    item.addEventListener('click', () => {
+      if (!dialog || !image || !title || !caption) return;
+      image.src = item.dataset.full ?? '';
+      image.alt = item.dataset.title ?? '';
+      title.textContent = item.dataset.title ?? '';
+      caption.textContent = item.dataset.caption ?? '';
+      dialog.showModal();
+    });
+  });
+
+  closeButton?.addEventListener('click', () => dialog?.close());
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>

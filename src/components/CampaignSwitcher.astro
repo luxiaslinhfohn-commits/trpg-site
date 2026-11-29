@@ -1,0 +1,49 @@
+---
+import { getCampaignsOrdered } from '../lib/modules';
+import { href } from '../lib/url';
+
+interface Props {
+  hint?: string;
+  allLabel?: string;
+}
+
+const {
+  hint = '下面的模组、战报、人物、设定与大事记会跟着切换；共通内容始终显示。',
+  allLabel = '全部战役',
+} = Astro.props;
+const campaigns = await getCampaignsOrdered();
+---
+
+{
+  campaigns.length > 1 && (
+    <div class="campaign-switcher">
+      <div class="container">
+        <div
+          class="campaign-switcher-inner"
+          role="group"
+          aria-label="切换战役"
+          data-filter-group="campaign"
+        >
+          <span class="switcher-label">正在浏览</span>
+          <div class="switcher-options">
+            <button type="button" class="switch-btn" data-value="all" aria-pressed="true">
+              {allLabel}
+            </button>
+            {campaigns.map((c) => (
+              <button type="button" class="switch-btn" data-value={c.id} aria-pressed="false">
+                {c.data.title}
+              </button>
+            ))}
+          </div>
+          <a class="switcher-all" href={href('/campaigns/')}>战役总览 →</a>
+        </div>
+        <p class="switcher-hint">{hint}</p>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import { initCollectionFilter } from '../scripts/collection-filter';
+  initCollectionFilter(document);
+</script>

@@ -1,0 +1,256 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SessionCard from '../components/SessionCard.astro';
+import CharacterCard from '../components/CharacterCard.astro';
+import LoreCard from '../components/LoreCard.astro';
+import ModuleCard from '../components/ModuleCard.astro';
+import CampaignCard from '../components/CampaignCard.astro';
+import CampaignSwitcher from '../components/CampaignSwitcher.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { getCollection } from 'astro:content';
+import { href } from '../lib/url';
+import { formatShortDate } from '../lib/format';
+import {
+  getModuleMap,
+  getCampaignMap,
+  getCampaignsOrdered,
+  entriesForModule,
+  filterByCampaign,
+} from '../lib/modules';
+import { TIMELINE } from '../data/timeline';
+import { SITE } from '../config';
+
+const sessions = (await getCollection('sessions', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.localeCompare(a.data.date) || b.data.number - a.data.number,
+);
+const characters = await getCollection('characters');
+const lore = await getCollection('lore');
+const moduleMap = await getModuleMap();
+const campaignMap = await getCampaignMap();
+const campaigns = await getCampaignsOrdered();
+const allModules = (await getCollection('modules', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const latestSessions = sessions.slice(0, 6);
+const cast = [...characters]
+  .sort((a, b) => (a.data.role === b.data.role ? 0 : a.data.role === 'PC' ? -1 : 1))
+  .slice(0, 6);
+const featuredLore = lore.slice(0, 6);
+const events = [...TIMELINE]
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 4);
+
+const kindLabel: Record<string, string> = {
+  session: '战报',
+  world: '世界',
+  mystery: '谜团',
+};
+---
+
+<BaseLayout>
+  <section class="hero">
+    <svg class="hero-sigil" viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="168" fill="none" stroke="currentColor" stroke-width="0.7" />
+      <circle cx="200" cy="200" r="132" fill="none" stroke="currentColor" stroke-width="0.5" />
+      <circle cx="200" cy="200" r="92" fill="none" stroke="currentColor" stroke-width="0.5" stroke-dasharray="2 6" />
+      <path d="M200 32 L214 168 L368 200 L214 232 L200 368 L186 232 L32 200 L186 168 Z" fill="none" stroke="currentColor" stroke-width="0.8" />
+      <path d="M200 78 L224 176 L322 200 L224 224 L200 322 L176 224 L78 200 L176 176 Z" fill="none" stroke="currentColor" stroke-width="0.5" />
+      <circle cx="200" cy="200" r="4" fill="currentColor" />
+    </svg>
+
+    <div class="container hero-inner">
+      <p class="eyebrow">TRPG Campaign Archive</p>
+      <h1>
+        {SITE.title}
+        <span class="thin">{SITE.tagline}</span>
+      </h1>
+      <p class="lead">
+        这里存放跑过的每一场战役：战报、面孔、设定，以及那些本不该被翻开的东西。
+        挑一个战役开始读，或者直接从最新的战报往下追。
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href={href('/campaigns/')}>选择战役</a>
+        <a class="btn btn-ghost" href={href('/sessions/')}>阅读战报</a>
+      </div>
+      <div class="hero-meta">
+        <div class="stat"><strong>{campaigns.length}</strong><span>场战役</span></div>
+        <div class="stat"><strong>{allModules.length}</strong><span>个模组</span></div>
+        <div class="stat"><strong>{sessions.length}</strong><span>份战报</span></div>
+        <div class="stat"><strong>{characters.length}</strong><span>位角色</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Campaigns"
+        title="战役"
+        description="每一场战役都是独立的一组人、一段年代、一套规则。先选一个走进去。"
+        actionLabel="全部战役"
+        actionHref="/campaigns/"
+      />
+      <div class="grid grid-2">
+        {
+          campaigns.map((entry) => (
+            <CampaignCard
+              entry={entry}
+              counts={{
+                modules: allModules.filter((m) => m.data.campaign === entry.id).length,
+                sessions: sessions.filter((s) => s.data.campaign === entry.id).length,
+                characters: filterByCampaign(characters, entry.id).length,
+                lore: filterByCampaign(lore, entry.id).length,
+              }}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CampaignSwitcher />
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Scenarios"
+        title="模组"
+        description="战役按可以独立游玩的模组归档。点开一个，就能收齐它相关的战报、人物、设定与手稿。"
+        actionLabel="全部模组"
+        actionHref="/modules/"
+      />
+      <div class="grid grid-2" data-empty-note="这场战役还没有拆出模组。">
+        {
+          allModules.map((entry) => (
+            <ModuleCard
+              entry={entry}
+              campaignMap={campaignMap}
+              counts={{
+                sessions: sessions.filter((s) => s.data.module === entry.id).length,
+                characters: entriesForModule(characters, entry.id, entry.data.campaign).length,
+                lore: entriesForModule(lore, entry.id, entry.data.campaign).length,
+              }}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Session Logs"
+        title="最新战报"
+        description="跨战役按日期排列的调查记录。"
+        actionLabel="全部战报"
+        actionHref="/sessions/"
+      />
+      <div class="grid grid-3" data-empty-note="这场战役还没有写下战报。">
+        {
+          latestSessions.map((entry) => (
+            <SessionCard entry={entry} moduleMap={moduleMap} campaignMap={campaignMap} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Dramatis Personae"
+        title="登场人物"
+        description="有些人主动走进黑暗，有些人只是没能及时离开。"
+        actionLabel="角色档案"
+        actionHref="/characters/"
+      />
+      <div class="grid grid-4" data-empty-note="这场战役的角色还在后面几场里。">
+        {
+          cast.map((entry) => (
+            <CharacterCard entry={entry} moduleMap={moduleMap} campaignMap={campaignMap} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow="The World"
+        title="世界一隅"
+        description="地点、组织、神话与道具。知道得越多，越难睡个好觉。"
+        actionLabel="全部设定"
+        actionHref="/lore/"
+      />
+      <div class="grid grid-3" data-empty-note="这场战役还没有设定条目。">
+        {
+          featuredLore.map((entry) => (
+            <LoreCard entry={entry} moduleMap={moduleMap} campaignMap={campaignMap} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Timeline"
+        title="大事记"
+        description="从第一封信抵达阿卡姆，到货轮离岸。"
+        actionLabel="完整时间线"
+        actionHref="/timeline/"
+      />
+      <div class="timeline" data-empty-note="这场战役还在等第一条记录。">
+        {
+          events.map((event) => (
+            <div class="timeline-item" data-filterable data-campaign={event.campaign ?? ''}>
+              <time class="timeline-date" datetime={event.date}>
+                {formatShortDate(event.date)}
+              </time>
+              <span class="timeline-dot" aria-hidden="true" />
+              <div class="timeline-body">
+                <h3>
+                  {event.session ? (
+                    <a href={href(`/sessions/${event.session}/`)}>{event.title}</a>
+                  ) : (
+                    event.title
+                  )}
+                  {event.kind && <span class="timeline-kind">{kindLabel[event.kind]}</span>}
+                </h3>
+                <p>{event.description}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow="The Archive"
+        title="档案室"
+        description="地图、手稿、房规，以及一些无法归类的物件。"
+      />
+      <div class="grid grid-2">
+        <a class="card" href={href('/gallery/')}>
+          <span class="card-kicker">Gallery</span>
+          <h3 class="card-title">地图与手稿</h3>
+          <p class="card-summary">战役地图、旧信、符号与照片。点击可放大查看。</p>
+          <div class="card-meta"><span>进入画廊 →</span></div>
+        </a>
+        <a class="card" href={href('/rules/')}>
+          <span class="card-kicker">House Rules</span>
+          <h3 class="card-title">房规与资源</h3>
+          <p class="card-summary">角色创建、骰子判定、安全工具，以及本桌使用的资源。</p>
+          <div class="card-meta"><span>查看房规 →</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

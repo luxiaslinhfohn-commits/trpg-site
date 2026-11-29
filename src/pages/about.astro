@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/url';
+---
+
+<BaseLayout title="关于本站" description="关于余烬档案这个跑团记录站。">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">About</p>
+      <h1>关于本站</h1>
+      <p class="lead">一个用来存放跑团记忆的地方。</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <article class="prose">
+        <p>
+          《余烬档案》是一个个人跑团记录站。这里可以同时存放多场战役：每一场战役有自己的年代、规则和一群人，
+          战役下面再拆成可以独立阅读的模组，并整理战报、角色档案、世界观设定、地图手稿与时间线。
+          它不追求完整，也不保证可靠——毕竟很多记录来自调查员们在压力下写下的笔记。
+        </p>
+
+        <h2>怎么逛</h2>
+        <ul>
+          <li><a href={href('/campaigns/')}>战役</a>：先选一场战役，从它的介绍与模组列表进入。</li>
+          <li><a href={href('/modules/')}>模组</a>：按战役归档的可独立阅读单元，聚合相关战报与人物。</li>
+          <li><a href={href('/sessions/')}>战报</a>：全部战役的场次，可按战役筛选。</li>
+          <li><a href={href('/characters/')}>角色</a>：调查员与相关人物的档案。</li>
+          <li><a href={href('/lore/')}>世界观</a>：地点、组织、神话与道具。</li>
+          <li><a href={href('/gallery/')}>画廊</a>：地图、手稿、符号与照片。</li>
+          <li><a href={href('/timeline/')}>时间线</a>：按故事内日期排列的大事记。</li>
+          <li><a href={href('/rules/')}>房规</a>：本桌使用的规则与安全工具。</li>
+        </ul>
+
+        <h2>技术</h2>
+        <p>
+          本站使用 <a href="https://astro.build">Astro</a> 构建，内容以 Markdown 存放，
+          部署在 GitHub Pages。没有数据库、没有追踪脚本，也不需要登录。
+        </p>
+
+        <h2>声明</h2>
+        <p>
+          文中人物、地点与事件均为虚构；与任何出版方、真实人物或组织无关。
+          部分设定灵感来自《克苏鲁的呼唤》与公有领域的克苏鲁神话作品。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

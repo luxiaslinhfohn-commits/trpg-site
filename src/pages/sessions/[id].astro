@@ -1,0 +1,143 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Tag from '../../components/Tag.astro';
+import { formatDate } from '../../lib/format';
+import { href } from '../../lib/url';
+import { getModuleMap, getCampaignMap } from '../../lib/modules';
+
+export async function getStaticPaths() {
+  const sessions = await getCollection('sessions', ({ data }) => !data.draft);
+  return sessions.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'sessions'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, number, date, summary, location, status, tags, campaign, module } = entry.data;
+
+const moduleMap = await getModuleMap();
+const currentModule = module ? moduleMap[module] : undefined;
+const campaignMap = await getCampaignMap();
+const currentCampaign = campaign ? campaignMap[campaign] : undefined;
+
+const all = (await getCollection('sessions', ({ data }) => !data.draft))
+  .filter((item) => item.data.campaign === entry.data.campaign)
+  .sort((a, b) => a.data.number - b.data.number);
+const index = all.findIndex((item) => item.id === entry.id);
+const prev = index > 0 ? all[index - 1] : undefined;
+const next = index >= 0 && index < all.length - 1 ? all[index + 1] : undefined;
+---
+
+<BaseLayout title={`第 ${number} 场 · ${title}`} description={summary}>
+  <article>
+    <header class="detail-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="面包屑">
+          <a href={href('/')}>首页</a>
+          <span aria-hidden="true">/</span>
+          {
+            currentCampaign && (
+              <>
+                <a href={href('/campaigns/')}>战役</a>
+                <span aria-hidden="true">/</span>
+                <a href={currentCampaign.href}>{currentCampaign.title}</a>
+                <span aria-hidden="true">/</span>
+              </>
+            )
+          }
+          <a href={href('/sessions/')}>战报</a>
+          <span aria-hidden="true">/</span>
+          <span>第 {number} 场</span>
+        </nav>
+        <p class="eyebrow">第 {number} 场 · {formatDate(date)}</p>
+        <h1>{title}</h1>
+        <p class="detail-summary">{summary}</p>
+        <div class="detail-meta">
+          <span><strong>地点</strong> {location}</span>
+          <span><strong>状态</strong> {status}</span>
+          <span><strong>记录日期</strong> {formatDate(date)}</span>
+          {
+            currentCampaign && (
+              <span>
+                <strong>战役</strong>
+                <a class="text-link" style="margin-left:0.4rem" href={currentCampaign.href}>
+                  {currentCampaign.title} →
+                </a>
+              </span>
+            )
+          }
+          {
+            currentModule && (
+              <span>
+                <strong>模组</strong>
+                <a class="text-link" style="margin-left:0.4rem" href={currentModule.href}>
+                  {currentModule.title} →
+                </a>
+              </span>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="container detail-body">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside class="detail-aside">
+        <div class="aside-box">
+          <h2>本场信息</h2>
+          <ul>
+            <li><span>场次</span><span>第 {number} 场</span></li>
+            <li><span>地点</span><span>{location}</span></li>
+            <li><span>状态</span><span>{status}</span></li>
+          </ul>
+        </div>
+        {
+          tags.length > 0 && (
+            <div class="aside-box">
+              <h2>标签</h2>
+              <div class="card-footer">
+                {tags.map((tag) => <Tag label={tag} tone="gold" />)}
+              </div>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+
+    <div class="container">
+      <nav class="pager" aria-label="战报翻页">
+        {
+          prev ? (
+            <a href={href(`/sessions/${prev.id}/`)}>
+              <span class="pager-label">上一场</span>
+              <span class="pager-title">第 {prev.data.number} 场 · {prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next ? (
+            <a href={href(`/sessions/${next.id}/`)}>
+              <span class="pager-label">下一场</span>
+              <span class="pager-title">第 {next.data.number} 场 · {next.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

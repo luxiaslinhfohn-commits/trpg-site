@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="静默号吃水刻度记录">
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#161b1d"/>
+      <stop offset="1" stop-color="#0c1012"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16302e"/>
+      <stop offset="1" stop-color="#0a1616"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="#0a0c0d"/>
+  <rect x="120" y="40" width="180" height="470" fill="url(#hull)" stroke="#3a4a42" stroke-width="1.2"/>
+
+  <!-- 刻度 -->
+  <g stroke="#b08d57" stroke-opacity="0.7" stroke-width="1">
+    <line x1="120" y1="150" x2="300" y2="150"/>
+    <line x1="120" y1="230" x2="300" y2="230"/>
+    <line x1="120" y1="310" x2="300" y2="310"/>
+    <line x1="120" y1="390" x2="300" y2="390"/>
+    <line x1="120" y1="470" x2="300" y2="470"/>
+  </g>
+  <g fill="#c9b07a" font-family="Georgia, serif" font-size="15" letter-spacing="1">
+    <text x="312" y="155">I</text>
+    <text x="312" y="235">II</text>
+    <text x="312" y="315">III</text>
+    <text x="312" y="395">IV</text>
+    <text x="312" y="475">V</text>
+  </g>
+
+  <!-- 水面 -->
+  <rect x="0" y="330" width="800" height="270" fill="url(#water)" opacity="0.9"/>
+  <g stroke="#7fa99b" stroke-opacity="0.45" fill="none">
+    <path d="M0 336 C 120 326, 240 346, 360 336 S 640 326, 800 340" stroke-width="1.4"/>
+    <path d="M0 360 C 140 350, 260 370, 380 360 S 660 350, 800 366" stroke-opacity="0.25"/>
+    <path d="M0 400 C 160 392, 300 410, 440 400 S 700 392, 800 404" stroke-opacity="0.18"/>
+  </g>
+
+  <!-- 记录箭头：水位上升 -->
+  <g stroke="#a24b4b" fill="none" stroke-width="1.4">
+    <line x1="470" y1="470" x2="470" y2="315"/>
+    <path d="M470 312 L464 326 L470 322 L476 326 Z" fill="#a24b4b" stroke="none"/>
+  </g>
+  <g fill="#cf8a8a" font-family="'Noto Serif SC', Georgia, serif" font-size="14">
+    <text x="486" y="474">03-02 离岸</text>
+    <text x="486" y="398">03-03 夜</text>
+    <text x="486" y="322">03-04 已达 III</text>
+  </g>
+  <g stroke="#a24b4b" stroke-opacity="0.5">
+    <line x1="300" y1="470" x2="470" y2="470" stroke-dasharray="3 5"/>
+    <line x1="300" y1="390" x2="470" y2="390" stroke-dasharray="3 5"/>
+    <line x1="300" y1="310" x2="470" y2="310" stroke-dasharray="3 5"/>
+  </g>
+
+  <g fill="#8b918a" font-family="Georgia, serif" font-size="11" letter-spacing="2">
+    <text x="40" y="560">SILENT · DRAFT MARKS · NIGHTLY SURVEY</text>
+    <text x="760" y="560" text-anchor="end">PUMP RUNNING · LEVEL RISING</text>
+  </g>
+
+  <rect x="40" y="40" width="720" height="470" fill="none" stroke="#d8d4c7" stroke-opacity="0.12"/>
+  <rect width="800" height="600" filter="url(#grain)" opacity="0.6"/>
+</svg>

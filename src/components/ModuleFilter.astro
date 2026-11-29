@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  /** 当前战役下的模组，按 order。少于两个时不渲染筛选条。 */
+  modules: CollectionEntry<'modules'>[];
+  label?: string;
+  allLabel?: string;
+}
+
+const { modules, label = '按模组筛选', allLabel = '整个战役' } = Astro.props;
+---
+
+{
+  modules.length > 1 && (
+    <div
+      class="filters filters-nested"
+      role="group"
+      aria-label={label}
+      data-filter-group="module"
+    >
+      <span class="filter-label">{label}</span>
+      <button type="button" class="filter-btn" data-value="all" aria-pressed="true">
+        {allLabel}
+      </button>
+      {modules.map((m) => (
+        <button type="button" class="filter-btn" data-value={m.id} aria-pressed="false">
+          {m.data.title}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+<script>
+  import { initCollectionFilter } from '../scripts/collection-filter';
+  initCollectionFilter(document);
+</script>

@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CharacterCard from '../../components/CharacterCard.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import CampaignFilter from '../../components/CampaignFilter.astro';
+import { getCollection } from 'astro:content';
+import { getModuleMap, getCampaignMap } from '../../lib/modules';
+
+const characters = await getCollection('characters');
+const moduleMap = await getModuleMap();
+const campaignMap = await getCampaignMap();
+const pcs = characters.filter((entry) => entry.data.role === 'PC');
+const npcs = characters.filter((entry) => entry.data.role === 'NPC');
+---
+
+<BaseLayout title="角色" description="全部战役的调查员与关键人物档案，可按战役筛选。">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">Dramatis Personae</p>
+      <h1>角色档案</h1>
+      <p class="lead">
+        调查员、盟友、可疑的人，以及那些已经不能被称为人的存在。
+        角色卡只记录已知信息；未知的部分，往往更危险。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <CampaignFilter />
+      <SectionHeader eyebrow="Player Characters" title="调查员" description="由玩家扮演的角色。" />
+      {
+        pcs.length > 0 ? (
+          <div class="grid grid-3">
+            {pcs.map((entry) => (
+              <CharacterCard entry={entry} moduleMap={moduleMap} campaignMap={campaignMap} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">还没有调查员档案。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader eyebrow="Non-Player Characters" title="相关人物" description="盟友、线人、旁观者，以及不该遇见的人。" />
+      {
+        npcs.length > 0 ? (
+          <div class="grid grid-3">
+            {npcs.map((entry) => (
+              <CharacterCard entry={entry} moduleMap={moduleMap} campaignMap={campaignMap} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">还没有相关人物档案。</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

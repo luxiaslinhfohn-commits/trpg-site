@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/url';
+---
+
+<BaseLayout title="404 · 档案缺失" description="这个页面不在档案里。" noindex>
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow">404 · Missing File</p>
+      <h1>
+        档案缺失
+        <span class="thin">The page you sought is not here</span>
+      </h1>
+      <p class="lead">
+        这一页可能被烧掉了、被撕走了，或者从来就不存在。
+        建议回到档案室，从已知的记录重新开始。
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href={href('/')}>返回首页</a>
+        <a class="btn btn-ghost" href={href('/sessions/')}>阅读战报</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

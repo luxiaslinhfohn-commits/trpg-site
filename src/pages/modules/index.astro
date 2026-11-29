@@ -1,0 +1,88 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ModuleCard from '../../components/ModuleCard.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getCollection } from 'astro:content';
+import {
+  getCampaignsOrdered,
+  getModulesForCampaign,
+  entriesForModule,
+} from '../../lib/modules';
+
+type ModuleGroup = {
+  campaign: CollectionEntry<'campaigns'> | null;
+  modules: CollectionEntry<'modules'>[];
+};
+
+const campaigns = await getCampaignsOrdered();
+const sessions = await getCollection('sessions', ({ data }) => !data.draft);
+const characters = await getCollection('characters');
+const lore = await getCollection('lore');
+
+const groups: ModuleGroup[] = [];
+for (const campaign of campaigns) {
+  const modules = await getModulesForCampaign(campaign.id);
+  if (modules.length === 0) continue;
+  groups.push({ campaign, modules });
+}
+const grouped = new Set(groups.flatMap((g) => g.modules.map((m) => m.id)));
+const orphans = (await getCollection('modules', ({ data }) => !data.draft)).filter(
+  (m) => !grouped.has(m.id),
+);
+if (orphans.length > 0) groups.push({ campaign: null, modules: orphans });
+---
+
+<BaseLayout
+  title="模组"
+  description="按战役归档的跑团模组：每个模组包含相关的战报、人物、设定与图档。"
+>
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">Scenarios</p>
+      <h1>模组</h1>
+      <p class="lead">
+        每个战役被拆成若干可以独立阅读的模组。点开一个，就能看到它相关的战报、登场人物、世界观条目与手稿。
+        同一战役里的调查员和场景通常彼此共通。
+      </p>
+    </div>
+  </header>
+
+  {
+    groups.map((group) => (
+      <section class="section">
+        <div class="container">
+          <SectionHeader
+            eyebrow={group.campaign ? 'Campaign' : '独立模组'}
+            title={group.campaign ? group.campaign.data.title : '未归属战役'}
+            description={group.campaign ? group.campaign.data.tagline : ''}
+            actionLabel={group.campaign ? '战役详情' : ''}
+            actionHref={group.campaign ? `/campaigns/${group.campaign.id}/` : ''}
+          />
+          <div class="grid grid-2">
+            {group.modules.map((entry) => (
+              <ModuleCard
+                entry={entry}
+                counts={{
+                  sessions: sessions.filter((s) => s.data.module === entry.id).length,
+                  characters: entriesForModule(characters, entry.id, group.campaign?.id).length,
+                  lore: entriesForModule(lore, entry.id, group.campaign?.id).length,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    groups.length === 0 && (
+      <section class="section">
+        <div class="container">
+          <p class="empty">还没有模组。在 <code>src/content/modules/</code> 添加第一个。</p>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

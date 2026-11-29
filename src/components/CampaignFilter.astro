@@ -1,0 +1,31 @@
+---
+import { getCampaignsOrdered } from '../lib/modules';
+
+interface Props {
+  label?: string;
+  allLabel?: string;
+}
+
+const { label = '按战役筛选', allLabel = '全部战役' } = Astro.props;
+const campaigns = await getCampaignsOrdered();
+---
+
+{
+  campaigns.length > 1 && (
+    <div class="filters" role="group" aria-label={label} data-filter-group="campaign">
+      <button type="button" class="filter-btn" data-value="all" aria-pressed="true">
+        {allLabel}
+      </button>
+      {campaigns.map((c) => (
+        <button type="button" class="filter-btn" data-value={c.id} aria-pressed="false">
+          {c.data.title}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+<script>
+  import { initCollectionFilter } from '../scripts/collection-filter';
+  initCollectionFilter(document);
+</script>

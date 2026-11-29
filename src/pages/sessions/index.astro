@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SessionCard from '../../components/SessionCard.astro';
+import CampaignFilter from '../../components/CampaignFilter.astro';
+import { getCollection } from 'astro:content';
+import { getModuleMap, getCampaignMap } from '../../lib/modules';
+
+const sessions = (await getCollection('sessions', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.date.localeCompare(b.data.date) || a.data.number - b.data.number,
+);
+const moduleMap = await getModuleMap();
+const campaignMap = await getCampaignMap();
+---
+
+<BaseLayout
+  title="战报"
+  description="全部战役的战报合集，按时间顺序记录调查员们的行动、骰点与名场面。"
+>
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">Session Logs</p>
+      <h1>战报</h1>
+      <p class="lead">
+        所有战役的场次都在这里，按故事发生的时间排列。可以用上面的按钮只看某一场战役。
+        每一场都记录了调查员们的行动、关键骰点，以及他们付出的代价。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <CampaignFilter />
+      {
+        sessions.length > 0 ? (
+          <div class="grid grid-2">
+            {
+              sessions.map((entry) => (
+                <SessionCard
+                  entry={entry}
+                  moduleMap={moduleMap}
+                  campaignMap={campaignMap}
+                />
+              ))
+            }
+          </div>
+        ) : (
+          <p class="empty">还没有战报。把第一场记录写进 <code>src/content/sessions/</code> 吧。</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

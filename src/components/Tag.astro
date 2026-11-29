@@ -1,0 +1,11 @@
+---
+interface Props {
+  label: string;
+  tone?: 'default' | 'gold' | 'accent' | 'danger';
+}
+
+const { label, tone = 'default' } = Astro.props;
+const toneClass = tone === 'default' ? '' : ` tag-${tone}`;
+---
+
+<span class={`tag${toneClass}`}>{label}</span>

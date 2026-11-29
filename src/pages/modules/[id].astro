@@ -1,0 +1,251 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import Tag from '../../components/Tag.astro';
+import SessionCard from '../../components/SessionCard.astro';
+import CharacterCard from '../../components/CharacterCard.astro';
+import LoreCard from '../../components/LoreCard.astro';
+import { entriesForModule, getCampaignMap } from '../../lib/modules';
+import { href } from '../../lib/url';
+import { formatShortDate } from '../../lib/format';
+import { TIMELINE } from '../../data/timeline';
+
+export async function getStaticPaths() {
+  const modules = await getCollection('modules', ({ data }) => !data.draft);
+  return modules.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'modules'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, tagline, summary, status, system, era, tags, campaign } = entry.data;
+
+const campaignMap = await getCampaignMap();
+const currentCampaign = campaign ? campaignMap[campaign] : undefined;
+
+const sessions = (await getCollection('sessions', ({ data }) => !data.draft))
+  .filter((s) => s.data.module === entry.id)
+  .sort((a, b) => a.data.number - b.data.number);
+const characters = entriesForModule(await getCollection('characters'), entry.id, campaign);
+const lore = entriesForModule(await getCollection('lore'), entry.id, campaign);
+const gallery = entriesForModule(await getCollection('gallery'), entry.id, campaign);
+const events = TIMELINE.filter((e) =>
+  e.module ? e.module === entry.id : !campaign || e.campaign === campaign,
+);
+
+const all = (await getCollection('modules', ({ data }) => !data.draft))
+  .filter((m) => m.data.campaign === campaign)
+  .sort((a, b) => a.data.order - b.data.order);
+const index = all.findIndex((m) => m.id === entry.id);
+const prev = index > 0 ? all[index - 1] : undefined;
+const next = index >= 0 && index < all.length - 1 ? all[index + 1] : undefined;
+
+const kindLabel: Record<string, string> = { session: '战报', world: '世界', mystery: '谜团' };
+---
+
+<BaseLayout title={`模组 · ${title}`} description={summary}>
+  <article>
+    <header class="detail-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="面包屑">
+          <a href={href('/')}>首页</a>
+          <span aria-hidden="true">/</span>
+          {
+            currentCampaign && (
+              <>
+                <a href={href('/campaigns/')}>战役</a>
+                <span aria-hidden="true">/</span>
+                <a href={currentCampaign.href}>{currentCampaign.title}</a>
+                <span aria-hidden="true">/</span>
+              </>
+            )
+          }
+          <a href={href('/modules/')}>模组</a>
+          <span aria-hidden="true">/</span>
+          <span>{title}</span>
+        </nav>
+        <p class="eyebrow">模组 {String(entry.data.order).padStart(2, '0')} · {era}</p>
+        <h1>{title}</h1>
+        <p class="module-tagline-lg">{tagline}</p>
+        <p class="detail-summary">{summary}</p>
+        <div class="detail-meta">
+          <span><strong>规则</strong> {system}</span>
+          <span><strong>状态</strong> {status}</span>
+          <span><strong>时间</strong> {era}</span>
+          {currentCampaign && (
+            <span>
+              <strong>战役</strong>
+              <a class="text-link" style="margin-left:0.4rem" href={currentCampaign.href}>
+                {currentCampaign.title} →
+              </a>
+            </span>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <div class="container module-intro">
+      <div class="prose">
+        <Content />
+      </div>
+      {
+        tags.length > 0 && (
+          <div class="card-footer" style="margin-top:1.5rem">
+            {tags.map((tag) => <Tag label={tag} tone="gold" />)}
+          </div>
+        )
+      }
+    </div>
+
+    <section class="section module-related">
+      <div class="container">
+        <SectionHeader
+          eyebrow="Session Logs"
+          title="相关战报"
+          description={`属于《${title}》的场次。`}
+          actionLabel="全部战报"
+          actionHref="/sessions/"
+        />
+        {
+          sessions.length > 0 ? (
+            <div class="grid grid-2">
+              {sessions.map((s) => <SessionCard entry={s} campaignMap={campaignMap} />)}
+            </div>
+          ) : (
+            <p class="empty">这个模组还没有关联战报。</p>
+          )
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <SectionHeader
+          eyebrow="Dramatis Personae"
+          title="登场人物"
+          description="包含共通角色与只在本模组登场的人物。"
+          actionLabel="角色档案"
+          actionHref="/characters/"
+        />
+        {
+          characters.length > 0 ? (
+            <div class="grid grid-4">
+              {characters.map((c) => <CharacterCard entry={c} />)}
+            </div>
+          ) : (
+            <p class="empty">还没有人物档案。</p>
+          )
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <SectionHeader
+          eyebrow="The World"
+          title="相关设定"
+          description="地点、组织、神话与道具。"
+          actionLabel="全部设定"
+          actionHref="/lore/"
+        />
+        {
+          lore.length > 0 ? (
+            <div class="grid grid-3">
+              {lore.map((l) => <LoreCard entry={l} />)}
+            </div>
+          ) : (
+            <p class="empty">还没有设定条目。</p>
+          )
+        }
+      </div>
+    </section>
+
+    {
+      gallery.length > 0 && (
+        <section class="section">
+          <div class="container">
+            <SectionHeader eyebrow="Handouts" title="手稿与图档" actionLabel="进入画廊" actionHref="/gallery/" />
+            <div class="grid grid-4">
+              {gallery.map((g) => (
+                <a class="card gallery-mini" href={href('/gallery/')}>
+                  <span class="gallery-thumb">
+                    <img src={href(g.data.image)} alt={g.data.title} loading="lazy" />
+                  </span>
+                  <span class="gallery-info">
+                    <span class="gallery-title">{g.data.title}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      events.length > 0 && (
+        <section class="section">
+          <div class="container">
+            <SectionHeader
+              eyebrow="Timeline"
+              title="模组时间线"
+              actionLabel="完整时间线"
+              actionHref="/timeline/"
+            />
+            <div class="timeline">
+              {events.map((event) => (
+                <div class="timeline-item">
+                  <time class="timeline-date" datetime={event.date}>
+                    {formatShortDate(event.date)}
+                  </time>
+                  <span class="timeline-dot" aria-hidden="true" />
+                  <div class="timeline-body">
+                    <h3>
+                      {event.session ? (
+                        <a href={href(`/sessions/${event.session}/`)}>{event.title}</a>
+                      ) : (
+                        event.title
+                      )}
+                      {event.kind && <span class="timeline-kind">{kindLabel[event.kind]}</span>}
+                    </h3>
+                    <p>{event.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <div class="container">
+      <nav class="pager" aria-label="模组翻页">
+        {
+          prev ? (
+            <a href={href(`/modules/${prev.id}/`)}>
+              <span class="pager-label">上一个模组</span>
+              <span class="pager-title">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next ? (
+            <a href={href(`/modules/${next.id}/`)}>
+              <span class="pager-label">下一个模组</span>
+              <span class="pager-title">{next.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

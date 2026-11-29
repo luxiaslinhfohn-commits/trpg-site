@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="螺旋印记">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.5" r="0.7">
+      <stop offset="0" stop-color="#12201d"/>
+      <stop offset="1" stop-color="#070a09"/>
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.05"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect width="800" height="800" filter="url(#grain)"/>
+
+  <g fill="none" stroke="#7fa99b" filter="url(#glow)">
+    <circle cx="400" cy="400" r="300" stroke-opacity="0.35" stroke-width="1"/>
+    <circle cx="400" cy="400" r="252" stroke-opacity="0.2" stroke-width="0.6"/>
+    <circle cx="400" cy="400" r="196" stroke-opacity="0.5" stroke-width="1.2"/>
+    <circle cx="400" cy="400" r="132" stroke-opacity="0.35" stroke-width="0.8" stroke-dasharray="2 8"/>
+    <circle cx="400" cy="400" r="64" stroke-opacity="0.7" stroke-width="1.4"/>
+
+    <path d="M400 108 L430 330 L652 400 L430 470 L400 692 L370 470 L148 400 L370 330 Z" stroke-opacity="0.55" stroke-width="1.2"/>
+    <path d="M400 172 L420 348 L596 400 L420 452 L400 628 L380 452 L204 400 L380 348 Z" stroke-opacity="0.35" stroke-width="0.8"/>
+
+    <path d="M400 336 C 436 336, 456 362, 448 394 C 440 428, 404 442, 378 424 C 350 404, 350 366, 374 348 C 402 328, 438 338, 446 366 C 454 396, 430 418, 406 412 C 386 406, 382 386, 394 374" stroke-opacity="0.85" stroke-width="2"/>
+  </g>
+
+  <g stroke="#b08d57" stroke-opacity="0.55" fill="none" stroke-width="1">
+    <path d="M400 72 L400 96 M400 704 L400 728 M72 400 L96 400 M704 400 L728 400"/>
+    <path d="M232 232 L248 248 M552 552 L568 568 M568 232 L552 248 M248 552 L232 568"/>
+  </g>
+
+  <g fill="#b08d57" fill-opacity="0.75" font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="400" y="756" font-size="11" letter-spacing="6">THE SPIRAL SEES</text>
+    <text x="400" y="44" font-size="9" letter-spacing="4" fill="#7fa99b" fill-opacity="0.6">DO NOT COPY</text>
+  </g>
+
+  <circle cx="400" cy="400" r="4" fill="#a9c9bc" filter="url(#glow)"/>
+</svg>

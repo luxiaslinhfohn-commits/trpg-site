@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="一封旧信与蜡封">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9c9a3"/>
+      <stop offset="0.45" stop-color="#cbb98f"/>
+      <stop offset="1" stop-color="#b7a276"/>
+    </linearGradient>
+    <radialGradient id="burn" cx="0.1" cy="0.9" r="0.5">
+      <stop offset="0" stop-color="#3a2a1a" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#3a2a1a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+    <filter id="wobble">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="#0d0f0c"/>
+  <g filter="url(#wobble)">
+    <path d="M92 62 L712 54 L720 520 L104 530 Z" fill="url(#paper)"/>
+    <path d="M92 62 L712 54 L720 520 L104 530 Z" fill="url(#burn)"/>
+  </g>
+  <rect x="92" y="62" width="620" height="460" filter="url(#grain)" opacity="0.55"/>
+
+  <g stroke="#8a744f" stroke-opacity="0.35" stroke-width="0.7">
+    <path d="M112 310 L700 300" stroke-dasharray="4 8"/>
+    <path d="M400 62 L400 520" stroke-dasharray="4 8"/>
+  </g>
+
+  <g fill="none" stroke="#3f3526" stroke-opacity="0.72" stroke-linecap="round">
+    <path d="M150 132 C 220 124, 300 140, 360 130 S 520 126, 640 136" stroke-width="1.4"/>
+    <path d="M150 164 C 240 158, 320 172, 410 160 S 560 158, 660 168" stroke-width="1.1"/>
+    <path d="M150 196 C 230 190, 310 204, 390 192 S 540 190, 620 200" stroke-width="1.2"/>
+    <path d="M150 228 C 250 222, 330 236, 430 224 S 570 222, 650 232" stroke-width="1"/>
+    <path d="M150 260 C 220 254, 300 268, 380 256" stroke-width="1.2"/>
+    <path d="M150 292 C 240 286, 320 300, 400 288 S 530 286, 610 296" stroke-width="0.9"/>
+
+    <path d="M150 356 C 230 350, 310 364, 390 352 S 540 350, 620 360" stroke-width="1.1"/>
+    <path d="M150 388 C 240 382, 320 396, 400 384 S 550 382, 630 392" stroke-width="1"/>
+    <path d="M150 420 C 220 414, 300 428, 380 416" stroke-width="1.2"/>
+    <path d="M150 452 C 250 446, 330 460, 430 448" stroke-width="0.9"/>
+  </g>
+
+  <g transform="translate(620 440)">
+    <circle r="46" fill="#5b1f1f"/>
+    <circle r="46" fill="none" stroke="#7d2c2c" stroke-width="2"/>
+    <circle r="36" fill="none" stroke="#8f3a3a" stroke-width="0.8" stroke-dasharray="2 4"/>
+    <path d="M0 -20 C 14 -20, 20 -6, 12 4 C 6 11, -2 12, -8 6 C -14 0, -12 -8, -5 -10 C 1 -12, 6 -6, 4 -1 C 2 3, -3 2, -3 -2" fill="none" stroke="#c9a0a0" stroke-width="2"/>
+    <circle r="46" fill="#1a0b0b" opacity="0.12"/>
+  </g>
+
+  <g fill="#3f3526" fill-opacity="0.8" font-family="Georgia, 'Times New Roman', serif">
+    <text x="150" y="112" font-size="13" letter-spacing="3">TO THE ONE WHO WILL LISTEN</text>
+    <text x="150" y="492" font-size="12" font-style="italic">— H. A.</text>
+  </g>
+
+  <g stroke="#3f3526" stroke-opacity="0.5" fill="none">
+    <path d="M500 470 L560 470 L560 500 L520 500 L520 486 L544 486" stroke-width="1.2"/>
+    <circle cx="540" cy="478" r="2" fill="#3f3526" stroke="none"/>
+  </g>
+
+  <path d="M92 62 L712 54 L720 520 L104 530 Z" fill="none" stroke="#2a2117" stroke-opacity="0.6" stroke-width="2"/>
+</svg>

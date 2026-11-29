@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CampaignFilter from '../components/CampaignFilter.astro';
+import { TIMELINE } from '../data/timeline';
+import { getCampaignsOrdered } from '../lib/modules';
+import { formatShortDate } from '../lib/format';
+import { href } from '../lib/url';
+
+const kindLabel: Record<string, string> = {
+  session: '战报',
+  world: '世界',
+  mystery: '谜团',
+};
+
+const events = [...TIMELINE].sort((a, b) => a.date.localeCompare(b.date));
+const campaigns = await getCampaignsOrdered();
+---
+
+<BaseLayout title="时间线" description="各场战役的大事记与章节进度，可按战役筛选。">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">Timeline</p>
+      <h1>大事记</h1>
+      <p class="lead">
+        从第一封信抵达阿卡姆，到下一次潮汐，再到静默号离岸。日期来自调查员的笔记，不一定准确，也不一定按顺序发生。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <CampaignFilter />
+
+      <div class="timeline">
+        {
+          events.map((event) => (
+            <div
+              class="timeline-item"
+              data-filterable
+              data-campaign={event.campaign ?? ''}
+            >
+              <time class="timeline-date" datetime={event.date}>
+                {formatShortDate(event.date)}
+              </time>
+              <span class="timeline-dot" aria-hidden="true" />
+              <div class="timeline-body">
+                <h3>
+                  {event.session ? (
+                    <a href={href(`/sessions/${event.session}/`)}>{event.title}</a>
+                  ) : (
+                    event.title
+                  )}
+                  {event.kind && <span class="timeline-kind">{kindLabel[event.kind]}</span>}
+                </h3>
+                <p>{event.description}</p>
+                {event.campaign &&
+                  (() => {
+                    const c = campaigns.find((item) => item.id === event.campaign);
+                    return c ? (
+                      <a class="timeline-campaign" href={href(`/campaigns/${c.id}/`)}>
+                        {c.data.title}
+                      </a>
+                    ) : null;
+                  })()}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initCollectionFilter } from '../scripts/collection-filter';
+  initCollectionFilter(document);
+</script>
