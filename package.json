@@ -21,5 +21,9 @@
     "@astrojs/check": "^0.9.12",
     "@types/node": "^26.6.11",
     "typescript": "^6.0.3"
+  },
+  "//overrides": "sharp 0.35.6 依赖未发布的 @img/sharp-linuxmusl-x64@0.35.6，Windows 会静默跳过、Linux 的 npm ci 则因锁文件缺该条目直接失败。上游修复后可删掉这条 override。",
+  "overrides": {
+    "sharp": "0.35.5"
   }
 }

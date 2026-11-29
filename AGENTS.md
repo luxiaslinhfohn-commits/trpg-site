@@ -17,10 +17,12 @@ Organization is three layers: **战役 (campaign) → 模组 (module) → 战报
 - Site metadata and navigation: `src/config.ts`
 - Content schemas: `src/content.config.ts`
 - Campaign/module helpers and filtering: `src/lib/modules.ts`
-- Client-side collection filter (campaign + category buttons): `src/scripts/collection-filter.ts`
+- Client-side collection filter (campaign / module / category buttons): `src/scripts/collection-filter.ts`
 - Theme and all styles: `src/styles/global.css`
 - Base-path-aware links: `src/lib/url.ts` (`href()`)
 - Deployment: `.github/workflows/deploy.yml`
+
+`package.json` pins `sharp` to `0.35.5` through `overrides`: `sharp@0.35.6` declares `@img/sharp-linuxmusl-x64@0.35.6`, which was never published, so `npm ci` hard-fails on Linux while looking fine on Windows. Before touching dependencies, check the lock against a Linux target: `npm ci --dry-run --os=linux --cpu=x64 --libc=musl`.
 
 ## Commands
 

@@ -216,6 +216,21 @@ BASE_PATH=/trpg-site npm run build
 npm run preview
 ```
 
+## 部署排查
+
+| 现象 | 原因与处理 |
+|---|---|
+| `Setup Pages` 步骤失败，日志里没有更多说明 | Pages 尚未开启。仓库 **Settings → Pages → Source** 选 **GitHub Actions**；若账户关闭了 OpenID Connect，在 **账户 Settings → Actions → General** 里打开。工作流在这一步失败时会额外打印 Pages API 的响应。 |
+| `Install dependencies` 报 `Missing: @img/sharp-linuxmusl-x64@ from lock file` | `sharp@0.35.6` 声明了一个从未发布的平台包，Windows 上 npm 会静默跳过、Linux 上 `npm ci` 会硬失败。`package.json` 里的 `overrides` 已把 sharp 固定到 `0.35.5`；上游修复后可删除该 override 并重新生成锁文件。 |
+| 部署成功但页面样式丢失、`/_astro/` 全 404 | `public/.nojekyll` 被删了，补回来重新部署。 |
+| 站点打开后内链跳到根路径 | `BASE_PATH` 没传对。确认工作流里的仓库名推导，或本地用 `BASE_PATH=/<repo>` 复现。 |
+
+本地预先验证 Linux 的安装计划（不会动 `node_modules`）：
+
+```bash
+npm ci --dry-run --os=linux --cpu=x64 --libc=musl
+```
+
 ## 常用命令
 
 | 命令 | 作用 |
