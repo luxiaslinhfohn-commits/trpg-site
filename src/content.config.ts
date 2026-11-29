@@ -35,6 +35,32 @@ const modules = defineCollection({
   }),
 });
 
+/**
+ * 展示柜：自己手上可以开的团。与 modules 的区别是它还没有（也未必会有）战役档案，
+ * 因此不要求 campaign；开团之后用 module 字段回链到真正的档案模组。
+ */
+const catalog = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/catalog' }),
+  schema: z.object({
+    title: z.string(),
+    tagline: z.string(),
+    summary: z.string(),
+    system: z.string().default('克苏鲁的呼唤 7e'),
+    players: z.string().default(''),
+    duration: z.string().default(''),
+    difficulty: z.enum(['入门', '进阶', '硬核']).default('进阶'),
+    format: z.enum(['线下', '线上', '均可']).default('均可'),
+    status: z.enum(['可预约', '待准备', '已带过', '暂不带']).default('可预约'),
+    origin: z.string().optional(),
+    cover: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    order: z.number().int().nonnegative(),
+    featured: z.boolean().default(false),
+    module: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
 const sessions = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/sessions' }),
   schema: z.object({
@@ -102,4 +128,4 @@ const gallery = defineCollection({
   }),
 });
 
-export const collections = { campaigns, modules, sessions, characters, lore, gallery };
+export const collections = { campaigns, modules, catalog, sessions, characters, lore, gallery };

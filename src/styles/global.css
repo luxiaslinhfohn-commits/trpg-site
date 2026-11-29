@@ -524,6 +524,138 @@ a.card:hover::before {
   margin-top: 0.35rem;
 }
 
+/* ---------- 可带模组（展示柜） ---------- */
+.catalog-card {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.catalog-card::before {
+  left: 0;
+}
+
+.catalog-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: rgba(8, 10, 11, 0.7);
+}
+
+.catalog-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.catalog-cover-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(127, 169, 155, 0.12), transparent 55%),
+    repeating-linear-gradient(135deg, transparent 0 14px, rgba(196, 184, 154, 0.045) 14px 15px),
+    linear-gradient(160deg, #121718, #0b0e0f);
+}
+
+.catalog-cover-fallback span {
+  color: rgba(208, 180, 131, 0.28);
+  font-family: var(--display);
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.catalog-status {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  background: rgba(8, 10, 11, 0.82);
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+}
+
+.catalog-status.is-open {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.catalog-status.is-prep {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+
+.catalog-status.is-played {
+  color: var(--text-soft);
+}
+
+.catalog-status.is-closed {
+  color: var(--muted);
+}
+
+.catalog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.15rem 1.25rem 1.2rem;
+}
+
+.catalog-tagline {
+  color: var(--gold-soft);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.catalog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.73rem;
+  letter-spacing: 0.05em;
+}
+
+.catalog-actions {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.catalog-actions a,
+.catalog-contact a {
+  color: var(--accent-strong);
+}
+
+.catalog-actions a:hover,
+.catalog-contact a:hover {
+  color: var(--gold-soft);
+}
+
+.catalog-contact {
+  margin-top: 1rem;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+.catalog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.catalog-filters .filters {
+  margin-bottom: 0;
+}
+
 /* 角色卡 */
 .character-card {
   padding-top: 0;

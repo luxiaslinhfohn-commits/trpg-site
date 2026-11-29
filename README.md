@@ -29,7 +29,8 @@ trpg-site/
 │   ├── components/             # 卡片、标题、标签、筛选按钮
 │   ├── content/
 │   │   ├── campaigns/          # 战役（最上层）
-│   │   ├── modules/            # 模组（归属某个战役）
+│   │   ├── modules/            # 模组（归属某个战役，即档案）
+│   │   ├── catalog/            # 可带模组（展示柜，不归属战役）
 │   │   ├── sessions/           # 战报
 │   │   ├── characters/         # 角色
 │   │   ├── lore/               # 世界观
@@ -52,10 +53,11 @@ trpg-site/
 
 - `src/content/campaigns/<slug>.md` —— 一场战役。字段：`title / tagline / summary / system / setting / status / order / tags`，正文写战役介绍与基调。
 - `src/content/modules/<slug>.md` —— 模组，必须写 `campaign: <战役 slug>`，`order` 决定它在该战役中的顺序。
+- `src/content/catalog/<slug>.md` —— **可带模组（展示柜）**。这是"我手上有什么团可以开"的库存视角，与上面"已经发生过什么"的档案视角刻意分开，因此**不要求 `campaign`**。开团后在档案里另建 `modules` 条目，并在这条上写 `module: <档案模组 slug>`，卡片就会出现回链。
 - `src/content/sessions/<slug>.md` —— 战报，必须写 `campaign`；`module` 可选（单场/番外可以不归属任何模组）。
 - `characters / lore / gallery` —— 用 `campaigns: []` 和 `modules: []` 标注归属。**两个数组都留空 = 共通内容，出现在所有战役与模组页**。
 
-页面：`/campaigns/` 战役列表、`/campaigns/<id>/` 战役详情（含其下模组、战报、人物、设定、图档、时间线）、`/modules/` 按战役分组的模组列表、`/modules/<id>/` 模组详情。战报/角色/世界观/画廊/时间线保留全局页，顶部提供**按战役筛选**按钮（纯客户端，无框架）。
+页面：`/campaigns/` 战役列表、`/campaigns/<id>/` 战役详情（含其下模组、战报、人物、设定、图档、时间线）、`/modules/` 按战役分组的模组列表、`/modules/<id>/` 模组详情、`/catalog/` 可带模组展示柜。战报/角色/世界观/画廊/时间线保留全局页，顶部提供**按战役筛选**按钮（纯客户端，无框架）。展示柜按状态和难度筛选，首页取 `featured: true` 的前三条。
 
 两处浏览辅助：
 
@@ -100,6 +102,32 @@ order: 1
 tags: ["调查", "大学"]
 ---
 ```
+
+### 可带模组
+
+在 `src/content/catalog/` 新建 `.md`。展示柜里没有战役归属，也不会自动产生战报、人物和设定：
+
+```yaml
+---
+title: "黑水溪"
+tagline: "一句话氛围钩子。"
+summary: "两句话讲清这个模组在讲什么。"
+system: "克苏鲁的呼唤 7e"
+players: "3–4 人"
+duration: "3–4 小时"
+difficulty: "入门"        # 入门 | 进阶 | 硬核
+format: "均可"            # 线下 | 线上 | 均可
+status: "可预约"          # 可预约 | 待准备 | 已带过 | 暂不带
+origin: "改编"            # 可选
+tags: ["调查", "乡村"]
+order: 1
+featured: true            # 首页展示前三条
+module: ""                # 可选：开团后填档案模组 slug，卡片会显示回链
+draft: false
+---
+```
+
+`src/config.ts` 的 `SITE.contact` 填上邮箱后，未开团的卡片会多一个 mailto 预约按钮；留空则只显示状态。
 
 ### 战报
 

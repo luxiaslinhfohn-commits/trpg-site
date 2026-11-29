@@ -6,6 +6,7 @@ import LoreCard from '../components/LoreCard.astro';
 import ModuleCard from '../components/ModuleCard.astro';
 import CampaignCard from '../components/CampaignCard.astro';
 import CampaignSwitcher from '../components/CampaignSwitcher.astro';
+import CatalogCard from '../components/CatalogCard.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import { getCollection } from 'astro:content';
 import { href } from '../lib/url';
@@ -31,6 +32,10 @@ const campaigns = await getCampaignsOrdered();
 const allModules = (await getCollection('modules', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order,
 );
+const catalog = (await getCollection('catalog', ({ data }) => !data.draft)).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order,
+);
+const featuredCatalog = catalog.slice(0, 3);
 
 const latestSessions = sessions.slice(0, 6);
 const cast = [...characters]
@@ -134,6 +139,21 @@ const kindLabel: Record<string, string> = {
             />
           ))
         }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow="On the Shelf"
+        title="可带模组"
+        description="手上可以开的团。状态会变，开起来之后会在档案里另立条目。"
+        actionLabel="全部可带模组"
+        actionHref="/catalog/"
+      />
+      <div class="grid grid-3">
+        {featuredCatalog.map((entry) => <CatalogCard entry={entry} moduleMap={moduleMap} />)}
       </div>
     </div>
   </section>

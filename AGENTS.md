@@ -12,7 +12,7 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 This is a static Astro 7 site for a TRPG archive that holds **multiple campaigns**. Content lives in Markdown content collections; there is no database and no client framework.
 
-Organization is three layers: **战役 (campaign) → 模组 (module) → 战报 (session)**.
+Organization is three layers: **战役 (campaign) → 模组 (module) → 战报 (session)**. There is also a separate `catalog` collection for modules the GM could run: it is inventory, not archive, so it deliberately has no `campaign` and no sessions.
 
 - Site metadata and navigation: `src/config.ts`
 - Content schemas: `src/content.config.ts`
@@ -39,6 +39,7 @@ npm run check:links  # crawl a running server for broken internal links
 
 - `src/content/campaigns/*.md` — campaigns (`title`, `tagline`, `summary`, `system`, `setting`, `status`, `order`, `tags`)
 - `src/content/modules/*.md` — scenarios (`title`, `tagline`, `summary`, `campaign` (required, single id), `system`, `era`, `status`, `order`, `tags`)
+- `src/content/catalog/*.md` — runnable modules on the shelf (`title`, `tagline`, `summary`, `system`, `players`, `duration`, `difficulty`, `format`, `status`, `origin?`, `cover?`, `tags`, `order`, `featured`, `module?` (back-reference to an archive module slug), `draft`). No `campaign` by design.
 - `src/content/sessions/*.md` — session logs (`title`, `number`, `date`, `summary`, `location`, `status`, `campaign` (required), `module` (optional), `tags`)
 - `src/content/characters/*.md` — PCs/NPCs (`name`, `role`, `occupation`, `status`, `summary`, `campaigns[]`, `modules[]`, `relations`)
 - `src/content/lore/*.md` — world entries (`title`, `category`, `summary`, `campaigns[]`, `modules[]`, `tags`)
@@ -51,7 +52,7 @@ Ownership rules:
 - `campaigns[]` / `modules[]` (on characters, lore, gallery) = an empty array means **共通**: the entry appears on every campaign and module page. Non-empty restricts it to the listed ids.
 - Helpers: `belongs()`, `filterByCampaign()`, `filterByModule()`, `getCampaignMap()`, `getModuleMap()`, `getCampaignsOrdered()`, `getModulesForCampaign()`.
 
-Pages: `/campaigns/`, `/campaigns/[id]/`, `/modules/` (grouped by campaign), `/modules/[id]/`, plus global `/sessions/`, `/characters/`, `/lore/`, `/gallery/`, `/timeline/` which carry a campaign filter bar.
+Pages: `/campaigns/`, `/campaigns/[id]/`, `/modules/` (grouped by campaign), `/modules/[id]/`, `/catalog/` (shelf, filtered by status and difficulty), plus global `/sessions/`, `/characters/`, `/lore/`, `/gallery/`, `/timeline/` which carry a campaign filter bar. Catalog cards render as `<div>`, never `<a>`, so their action links are not nested.
 
 Schemas are validated at build time. Adding a field requires updating `src/content.config.ts` and the relevant page/component.
 

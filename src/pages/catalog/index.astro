@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogCard from '../../components/CatalogCard.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getCollection } from 'astro:content';
+import { getModuleMap } from '../../lib/modules';
+import { SITE } from '../../config';
+
+const entries = (await getCollection('catalog', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const moduleMap = await getModuleMap();
+
+const statusOrder = ['可预约', '待准备', '已带过', '暂不带'];
+const difficultyOrder = ['入门', '进阶', '硬核'];
+const statuses = statusOrder.filter((s) => entries.some((e) => e.data.status === s));
+const difficulties = difficultyOrder.filter((d) => entries.some((e) => e.data.difficulty === d));
+---
+
+<BaseLayout
+  title="可带模组"
+  description="守秘人手上可以开的团：规则、人数、时长、难度与当前状态。"
+>
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">On the Shelf</p>
+      <h1>可带模组</h1>
+      <p class="lead">
+        这里放的是可以开的团，不是已经写进档案的战役。状态会随准备进度变动；某个团真的开起来之后，会在档案里另立条目，并在卡片上留下回链。
+      </p>
+      {SITE.contact && (
+        <p class="catalog-contact">
+          <a href={`mailto:${SITE.contact}`}>想开一个？联系守秘人 →</a>
+        </p>
+      )}
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Available Scenarios"
+        title="货架"
+        description={`共 ${entries.length} 个可带模组。按状态或难度筛选。`}
+      />
+
+      <div class="catalog-filters">
+        {
+          statuses.length > 1 && (
+            <div class="filters" role="group" aria-label="按状态筛选" data-filter-group="status">
+              <span class="filter-label">状态</span>
+              <button type="button" class="filter-btn" data-value="all" aria-pressed="true">
+                全部
+              </button>
+              {statuses.map((s) => (
+                <button type="button" class="filter-btn" data-value={s} aria-pressed="false">
+                  {s}
+                </button>
+              ))}
+            </div>
+          )
+        }
+        {
+          difficulties.length > 1 && (
+            <div class="filters" role="group" aria-label="按难度筛选" data-filter-group="difficulty">
+              <span class="filter-label">难度</span>
+              <button type="button" class="filter-btn" data-value="all" aria-pressed="true">
+                全部
+              </button>
+              {difficulties.map((d) => (
+                <button type="button" class="filter-btn" data-value={d} aria-pressed="false">
+                  {d}
+                </button>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      {
+        entries.length > 0 ? (
+          <div class="grid grid-3" data-empty-note="这个条件下暂时没有可带的模组。">
+            {entries.map((entry) => (
+              <CatalogCard entry={entry} moduleMap={moduleMap} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">
+            货架还是空的。在 <code>src/content/catalog/</code> 添加第一个。
+          </p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initCollectionFilter } from '../../scripts/collection-filter';
+  initCollectionFilter(document);
+</script>
